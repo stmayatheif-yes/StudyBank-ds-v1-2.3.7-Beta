@@ -986,7 +986,13 @@ function initRoute(){
     loadSubject("chinese"); loadSubject("english");
     showSettingsDirect();
   }
-  else if(SUB_KEYS.includes(h)){ go(h,true); }
+    else if(SUB_KEYS.includes(h)){ go(h,true); }
+  else if(h.startsWith("lib")){
+    let last=null; try{last=sessionStorage.getItem("lastSub")}catch(e){}
+    cur = last || "all";
+    loadSubject("chinese"); loadSubject("english");
+    document.getElementById("subjectNav").style.display="none";
+  }
   else { go("all",true); openSubjectModal(); }
 }
 window.addEventListener("DOMContentLoaded",initRoute);
