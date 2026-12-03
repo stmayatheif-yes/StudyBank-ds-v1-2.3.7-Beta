@@ -157,6 +157,7 @@
     const parts = h.split("/");
     if (parts[0] !== "lib") { window.__libActive = false; setNav(false); return; }
     window.__libActive = true;
+    const sm = document.getElementById("subjectModal"); if (sm) sm.classList.remove("active");
     setNav(true);
     const sub = document.getElementById("subjectNav"); if (sub) sub.style.display = "none";
     if (parts.length === 1) { showPanel(); setApp(`<div class="card"><h2>📚 中文圖書館</h2><p class="helper-text">從左側書單選一本書開始閱讀。</p></div>`); return; }
