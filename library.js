@@ -178,4 +178,5 @@
   window.Lib = { openBook: id => { closePanel(); location.hash = "#lib/" + id; }, closePanel };
   setTimeout(() => { if (location.hash.startsWith("#lib")) route(); }, 0);
   window.addEventListener("load", () => { if (location.hash.startsWith("#lib")) route(); });
+  setTimeout(() => { if (location.hash.startsWith("#lib")) route(); }, 600);
 })();
