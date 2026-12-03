@@ -109,7 +109,7 @@
       <p class="meta"><span>${esc(b.dynasty)}・${esc(b.author)}</span></p>
       <p style="line-height:1.8">${esc(b.intro)}</p>
       <div class="lb-chapgrid">${grid}</div>
-      <p class="helper-text" style="margin-top:14px">文字來源：${esc(b.source || "未註明")}</p>
+      <p class="helper-text" style="margin-top:14px">文字來源：${esc(b.source || "維基文庫 https://zh.wikisource.org/zh-hant/%E7%B4%85%E6%A8%93%E5%A4%A2")}</p>
       <button class="go" style="background:var(--bd);color:var(--text-color);box-shadow:none" onclick="location.hash='#lib'">← 回到書單</button>
     </div>`);
   }
@@ -137,7 +137,7 @@
       <div class="header-row" style="flex-wrap:wrap"><h2 style="font-size:1.1rem">${esc(b.title)}　${chapLabel(n)}</h2></div>
       <p class="meta"><span>${esc(c.title)}</span></p>
       <div class="lb-body">${body}</div>
-      <p class="helper-text" style="margin-top:16px">文字來源：${esc(b.source || "未註明")}</p>
+      <p class="helper-text" style="margin-top:16px">文字來源：${esc(b.source || "維基文庫 https://zh.wikisource.org/zh-hant/%E7%B4%85%E6%A8%93%E5%A4%A2")}</p>
       <div class="lb-nav">
         <button ${prev ? "" : "disabled"} onclick="location.hash='#lib/${esc(bookId)}/${prev}'">← 上一回</button>
         <button onclick="location.hash='#lib/${esc(bookId)}'">目錄</button>
