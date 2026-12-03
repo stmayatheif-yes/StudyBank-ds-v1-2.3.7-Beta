@@ -64,7 +64,7 @@
   const navLib = document.createElement("div");
   navLib.className = "sidebar-item"; navLib.id = "navLib";
   navLib.textContent = "📚 中文圖書館";
-  navLib.onclick = () => { location.hash = "#lib"; };
+  navLib.onclick = () => { if (location.hash === "#lib") route(); else location.hash = "#lib"; };
   navSettings.insertAdjacentElement("afterend", navLib);
 
   function setNav(on) {
@@ -176,6 +176,9 @@
   const _home = home;
   home = function () { if (window.__libActive) return; return _home(); };
 
+  const _ts = toggleSidebar;
+  toggleSidebar = function () { closePanel(); return _ts.apply(this, arguments); };
+   
   window.Lib = { openBook: id => { closePanel(); location.hash = "#lib/" + id; }, closePanel };
   setTimeout(() => { if (location.hash.startsWith("#lib")) route(); }, 0);
   window.addEventListener("load", () => { if (location.hash.startsWith("#lib")) route(); });
