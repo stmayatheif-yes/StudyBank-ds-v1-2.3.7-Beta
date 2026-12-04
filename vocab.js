@@ -329,6 +329,7 @@ function isAnswerOk(en, input) {
 // 字母模式：依字首（忽略開頭的非英文字母）；等級模式：依 level
 function poolFor(all, by, vals) {
   const list = Array.isArray(vals) ? vals : (vals == null || vals === "all" ? [] : [vals]);
+  if (by === "hard") { const hs = new Set(list); return all.filter(w => hs.has(w.id)); }
   if (by === "all" || list.length === 0) return all.slice();
   if (by === "alpha") {
     const set = new Set(list.map(x => String(x).toLowerCase()));
@@ -398,8 +399,9 @@ const TEST_LIMIT_KEY = "vocab_tests";
 
 // ---------- 測驗設定彈窗（與隨機刷題相同的數量選擇方式） ----------
 const TEST_PRESETS = [3, 10, 20, 30, 40, 50, 100];
+function testVals() { return VTEST.by === "hard" ? vocabRead(VOCAB_HARD_KEY) : VTEST.val; }
 function testLimit() {
-  const pool = poolFor(VOCAB, VTEST.by, VTEST.val).length;
+  const pool = poolFor(VOCAB, VTEST.by, testVals()).length;
   return VTEST.type === "match" ? Math.floor(pool / 10) : pool;
 }
 function openTestSetup() {
@@ -425,6 +427,7 @@ function openTestSetup() {
       <button class="vt-chip ${VTEST.by === "all" ? "on" : ""}" onclick="VTest.setBy('all')">全部</button>
       <button class="vt-chip ${VTEST.by === "alpha" ? "on" : ""}" onclick="VTest.setBy('alpha')">字母 A~Z</button>
       <button class="vt-chip ${VTEST.by === "level" ? "on" : ""}" onclick="VTest.setBy('level')">等級 1~6</button>
+      <button class="vt-chip ${VTEST.by === "hard" ? "on" : ""}" onclick="VTest.setBy('hard')">❗ 不熟（${vocabRead(VOCAB_HARD_KEY).length}）</button>
     </div>
     ${rangeBtns}
     <p class="vt-label">題數（配對為回合數，每回合 10 個單字）</p>
@@ -443,7 +446,7 @@ function refreshSetup() { if (document.getElementById("vTestSetup")?.classList.c
 // ---------- 測驗頁 ----------
 function startTest(n) {
   const rnd = Math.random;
-  VTEST.qs = buildTestQuestions(VOCAB, VTEST.type, VTEST.by, VTEST.val, n, rnd);
+  VTEST.qs = buildTestQuestions(VOCAB, VTEST.type, VTEST.by, testVals(), n, rnd);
   VTEST.answers = []; VTEST.idx = 0;
   window.__vtestActive = true;
   removeVocabTabs();
@@ -592,6 +595,12 @@ const VTest = {
     const msg = document.getElementById("vtMsg");
     if (!n || n < 1) { msg.textContent = "請選擇或輸入題數"; return; }
     const lim = testLimit();
+    if (lim < 1) {
+      msg.textContent = VTEST.by === "hard"
+        ? (VTEST.type === "match" ? "不熟的單字要至少 10 個，才能玩配對" : "目前沒有標記為不熟的單字，請先用 ❗ 或單字卡標記")
+        : "這個範圍沒有足夠的單字";
+      return;
+    }
     if (n > lim) {                                 // 超過範圍：留在設定，數字改成上限
       document.getElementById("vtInput").value = lim;
       VTEST.n = lim;
