@@ -13,6 +13,19 @@
   // ---------- 範圍選擇 ----------
   const CS = { by: "all", vals: [], list: [], idx: 0, hard: 0, easy: 0, flipped: false };
   const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+  const ORDER_KEY = "vocab_cards_order", PROG_KEY = "vocab_cards_progress";
+  const readProg = () => { try { return JSON.parse(localStorage.getItem(PROG_KEY)); } catch (e) { return null; } };
+  function saveProg() {
+    try {
+      if (!CS.list.length || CS.idx >= CS.list.length) { localStorage.removeItem(PROG_KEY); return; }
+      localStorage.setItem(PROG_KEY, JSON.stringify({ by: CS.by, vals: CS.vals, idx: CS.idx, n: CS.list.length, hard: CS.hard, easy: CS.easy }));
+    } catch (e) {}
+  }
+  function rangeLabel(by, vals) {
+    if (by === "alpha") return vals.length ? "字母 " + vals.join("、") : "字母 全部";
+    if (by === "level") return vals.length ? "等級 " + vals.join("、") : "等級 全部";
+    return "全部";
+  }
 
   function poolOf() {
     const all = VOCAB || [];
@@ -34,6 +47,8 @@
     const chips = (arr, isOn, onc) => arr.map(v => `<button class="vt-chip ${isOn(v) ? "on" : ""}" onclick="${onc}('${v}')">${v === "ALL" ? "全部" : v}</button>`).join("");
     const alphaRow = CS.by === "alpha" ? `<div class="vt-grid">${chips(["ALL", ...LETTERS], v => v === "ALL" ? CS.vals.length === 0 : CS.vals.includes(v), "VCards.setVal")}</div>` : "";
     const levelRow = CS.by === "level" ? `<div class="vt-grid">${chips(["ALL", "1", "2", "3", "4", "5", "6"], v => v === "ALL" ? CS.vals.length === 0 : CS.vals.map(String).includes(v), "VCards.setVal")}</div>` : "";
+    const p = readProg();
+    const resume = (p && p.idx < p.n) ? `<button class="go" style="background:var(--ok)" onclick="VCards.resume()">從上次結束的地方開始（${rangeLabel(p.by, p.vals || [])}・第 ${p.idx + 1} / ${p.n} 張）</button>` : "";
     m.innerHTML = `<div class="modal-content" onclick="event.stopPropagation()" style="width:min(440px,92vw);max-height:86vh;overflow-y:auto">
       <h3>🃏 單字卡</h3>
       <p class="vt-label">範圍</p>
@@ -46,7 +61,8 @@
       <p class="meta" style="margin:10px 0 0"><span>範圍內單字：${poolOf().length}</span></p>
       <p class="helper-text" style="margin:8px 0 0">點卡片翻面。左滑＝不熟（自動加入❗不熟）；右滑＝熟（不計入）。</p>
       <div class="modal-actions">
-        <button class="go" onclick="VCards.start()">開始</button>
+        ${resume}
+        <button class="go" onclick="VCards.start()">${resume ? "用這個範圍重新開始" : "開始"}</button>
         <button class="go" style="background:var(--bd);color:var(--text-color);box-shadow:none" onclick="document.getElementById('vcardSetup').classList.remove('active')">取消</button>
       </div></div>`;
     m.classList.add("active");
@@ -123,9 +139,21 @@
       if (!list.length) { alert("這個範圍沒有單字"); return; }
       document.getElementById("vcardSetup").classList.remove("active");
       Object.assign(CS, { list, idx: 0, hard: 0, easy: 0, flipped: false });
+      try { localStorage.setItem(ORDER_KEY, JSON.stringify(list.map(w => w.id))); } catch (e) {}
+      saveProg();
       drawCard();
     },
     again() { VCards.start(); },
+    resume() {
+      const p = readProg(); let ids = [];
+      try { ids = JSON.parse(localStorage.getItem(ORDER_KEY)) || []; } catch (e) {}
+      const map = new Map((VOCAB || []).map(w => [w.id, w]));
+      const list = ids.map(id => map.get(id)).filter(Boolean);
+      if (!p || !list.length) { alert("找不到上次的進度"); return; }
+      document.getElementById("vcardSetup").classList.remove("active");
+      Object.assign(CS, { by: p.by, vals: p.vals || [], list, idx: Math.min(p.idx, list.length), hard: p.hard || 0, easy: p.easy || 0, flipped: false });
+      drawCard();
+    },
     flip() { CS.flipped = !CS.flipped; const c = document.getElementById("vcCard"); if (c) c.classList.toggle("flip", CS.flipped); },
     mark(kind) {
       if (CS.idx >= CS.list.length) return;
@@ -135,7 +163,7 @@
         if (!a.includes(w.id)) { a.push(w.id); wrArr(HARD_KEY, a); }
         CS.hard++;
       } else CS.easy++;
-      CS.idx++; CS.flipped = false;
+      CS.idx++; CS.flipped = false; saveProg();
       drawCard();
     },
     back() { window.__cardsActive = false; renderVocab(); }
