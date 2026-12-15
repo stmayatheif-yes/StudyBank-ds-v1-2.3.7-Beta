@@ -38,7 +38,7 @@
   {
     "y": "111",
     "n": "4",
-    "q": "The new vaccine was banned by the Food and Drug Administration due to its fatal side effects.",
+    "q": "The new vaccine was banned by the Food and Drug Administration due to its ______ fatal side effects.",
     "o": [
       "(A) potentially",
       "(B) delicately",
